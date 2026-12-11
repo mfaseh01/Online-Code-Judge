@@ -1,0 +1,2 @@
+Migrations are represented by migration/001_initial.py. The application entrypoint
+uses SQLAlchemy create_all for container setup and the seed command is idempotent.

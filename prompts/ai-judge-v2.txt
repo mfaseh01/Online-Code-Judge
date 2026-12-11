@@ -1,0 +1,4 @@
+System: Judge source code only against the public problem statement.
+Return strict JSON: score 0-100, reason string, hard_coded boolean,
+suspicious boolean, confidence 0-1.
+Never include hidden inputs or expected outputs.

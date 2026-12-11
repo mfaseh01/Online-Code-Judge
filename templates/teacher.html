@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Teacher Dashboard</h1>
+<section class="grid">
+  <div class="card">
+    <h2>Create problem</h2>
+    <form method="post" action="/teacher/problems">
+      <label>Title<input name="title" required></label>
+      <label>Statement<textarea name="statement" required></textarea></label>
+      <label>Reference solution<textarea name="reference_solution" required></textarea></label>
+      <label>Python starter<textarea name="starter_python"></textarea></label>
+      <label>C++ starter<textarea name="starter_cpp"></textarea></label>
+      <label>Public inputs (separator: ---)<textarea name="public_inputs"></textarea></label>
+      <label>Public outputs<textarea name="public_outputs"></textarea></label>
+      <label>Hidden inputs<textarea name="hidden_inputs"></textarea></label>
+      <label>Hidden outputs<textarea name="hidden_outputs"></textarea></label>
+      <label>Scoring<select name="scoring_mode"><option value="partial">Partial</option><option value="all-or-nothing">All-or-nothing</option></select></label>
+      <button>Create problem</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Create test</h2>
+    <form method="post" action="/teacher/tests">
+      <label>Title<input name="title" required></label>
+      <label>Access code<input name="access_code" required></label>
+      <label>Start<input name="start_at" type="datetime-local" required></label>
+      <label>End<input name="end_at" type="datetime-local" required></label>
+      <label>Duration (minutes)<input name="duration" type="number" value="90" required></label>
+      <label>Problem IDs<input name="problem_ids" required></label>
+      <button>Create test</button>
+    </form>
+  </div>
+</section>
+<section class="card"><h2>Problems</h2>
+{% for p in problems %}
+<article><b>{{ p.title }}</b> — {{ "Published" if p.published else "Draft" }}
+{% if not p.published %}<form class="inline" method="post" action="/teacher/problems/{{p.id}}/publish"><button>Check reference and publish</button></form>{% endif %}
+<form class="inline" method="post" action="/teacher/ai-cases" onsubmit="return aiCases(event, {{p.id}})"><button>AI test case assistant</button></form>
+</article>{% endfor %}</section>
+<section class="card"><h2>Submissions</h2><table><tr><th>ID</th><th>User</th><th>Verdict</th><th>AI assessment</th><th>Score</th><th>Actions</th></tr>
+{% for s in submissions %}<tr><td>{{ s.id }}</td><td>{{ s.user_id }}</td><td>{{ s.verdict or s.status }}</td><td>{{ s.ai_assessment.reason if s.ai_assessment else "-" }}</td><td>{{ s.override_score if s.override_score != none else s.score }}</td>
+<td><form class="inline" method="post" action="/teacher/submissions/{{s.id}}/rejudge"><button>Rejudge</button></form>
+<form class="inline" method="post" action="/teacher/submissions/{{s.id}}/override"><input name="score" type="number" min="0" max="100" value="{{s.score}}"><button>Override</button></form></td></tr>{% endfor %}</table>
+</section>
+<section class="card"><form method="post" action="/teacher/results/release"><label>Test ID<input name="test_id"></label><button>Release results</button></form></section>
+<script>
+async function aiCases(event, id){event.preventDefault(); const f=new FormData(); f.append("problem_id",id); const r=await fetch("/teacher/ai-cases",{method:"POST",body:f}); alert(JSON.stringify(await r.json(),null,2)); return false;}
+</script>
+{% endblock %}

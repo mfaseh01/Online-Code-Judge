@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Student Dashboard</h1>
+<section class="card"><h2>Join a test</h2><form method="post" action="/student/tests/join"><label>Access code<input name="access_code" required></label><button>Join</button></form></section>
+<section class="card"><h2>Available tests</h2>{% for t in tests %}<article>{{t.title}} — Code {{t.access_code}}</article>{% endfor %}</section>
+<section class="card"><h2>Submission history</h2><table><tr><th>ID</th><th>Verdict</th><th>Passed</th><th>Score</th></tr>{% for s in submissions %}<tr><td>{{s.id}}</td><td>{{s.verdict or s.status}}</td><td>{{s.passed}}/{{s.total}}</td><td>{{s.score}}</td></tr>{% endfor %}</table></section>
+{% endblock %}

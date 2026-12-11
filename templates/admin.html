@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+<section class="grid">
+  <div class="card">
+    <h2>Create account</h2>
+    <form method="post" action="/admin/users">
+      <label>Name<input name="name" required></label>
+      <label>Email<input name="email" type="email" required></label>
+      <label>Password<input name="password" type="password" minlength="8" required></label>
+      <label>Role<select name="role"><option value="judge">Judge</option><option value="student">Student</option></select></label>
+      <button>Create account</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Submission queue</h2>
+    <table><tr><th>ID</th><th>Status</th><th>Verdict</th></tr>
+    {% for s in submissions %}<tr><td>{{ s.id }}</td><td>{{ s.status }}</td><td>{{ s.verdict or "-" }}</td></tr>{% endfor %}
+    </table>
+  </div>
+</section>
+<section class="card">
+  <h2>Accounts</h2>
+  <table><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>
+  {% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ "Active" if u.active else "Deactivated" }}</td>
+  <td>{% if u.role != 'admin' %}<form method="post" action="/admin/users/{{u.id}}/toggle" class="inline"><button>{{ "Deactivate" if u.active else "Activate" }}</button></form>
+  <form method="post" action="/admin/users/{{u.id}}/delete" class="inline"><button class="danger">Delete</button></form>{% endif %}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

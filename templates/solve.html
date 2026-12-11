@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{problem.title}} {% if test %}<span id="timer" class="timer"></span>{% endif %}</h1>
+<div class="solve-grid">
+  <article class="card"><h2>Problem</h2><p>{{problem.statement}}</p><h3>Public examples</h3>{% for c in public_cases %}<pre>Input:\n{{c.input_data}}\nOutput:\n{{c.expected_output}}</pre>{% endfor %}</article>
+  <section class="card">
+    <form id="submit-form">
+      <input type="hidden" name="problem_id" value="{{problem.id}}">
+      <label>Language<select id="language" name="language"><option value="python">Python</option><option value="cpp">C++</option></select></label>
+      <textarea id="code" name="code" class="editor" spellcheck="false">{{starters.python}}</textarea>
+      <div><button type="button" id="run">Run public cases</button><button type="submit" id="submit">Submit</button></div>
+      <pre id="result">Status: ready</pre>
+    </form>
+  </section>
+</div>
+<script>
+const starters={python:`{{starters.python|replace('\n','\\n')|safe}}`,cpp:`{{starters.cpp|replace('\n','\\n')|safe}}`};
+document.getElementById("language").onchange=e=>document.getElementById("code").value=starters[e.target.value]||"";
+let seconds=({{test.duration_minutes if test else 90}}*60);
+setInterval(()=>{seconds--; const m=Math.floor(seconds/60), s=seconds%60; document.getElementById("timer").textContent=m+":"+String(s).padStart(2,"0");},1000);
+async function send(isRun){const f=new FormData(document.getElementById("submit-form")); f.set("is_run",isRun?"true":"false"); const r=await fetch("/student/submissions",{method:"POST",body:f,headers:{Accept:"application/json"}}); const data=await r.json(); document.getElementById("result").textContent="Status: "+data.status; const poll=setInterval(async()=>{const r2=await fetch("/student/submissions/"+data.id); const s=await r2.json(); document.getElementById("result").textContent=JSON.stringify(s,null,2); if(s.status=="Completed")clearInterval(poll);},1000);}
+document.getElementById("run").onclick=()=>send(true);
+document.getElementById("submit-form").onsubmit=e=>{e.preventDefault(); send(false);};
+setInterval(()=>localStorage.setItem("autosave-{{problem.id}}",document.getElementById("code").value),3000);
+const saved=localStorage.getItem("autosave-{{problem.id}}"); if(saved)document.getElementById("code").value=saved;
+</script>
+{% endblock %}
