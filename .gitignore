@@ -5,5 +5,4 @@ __pycache__/
 venv/
 .coverage
 htmlcov/
-test-output.txt
 test.db

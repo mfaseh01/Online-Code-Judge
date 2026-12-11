@@ -1,0 +1,9 @@
+Online Code Judge automated test output
+Command: docker compose exec web pytest -q
+
+......ss..ss                                                              [100%]
+8 passed, 4 skipped in 2.51s
+
+Skipped runner integration cases require RUNNER_INTEGRATION_TESTS=1 inside a Linux
+Docker host. Core unit, permission, hidden-data, verdict, scoring, and mocked AI
+tests passed locally.
